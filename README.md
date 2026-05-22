@@ -52,6 +52,12 @@ http://127.0.0.1:8000
 
 如果 `backend/.env` 已经存在，脚本不会覆盖它。
 
+`frontend/node_modules`、`backend/.venv` 和 `frontend/dist` 都是可重新生成的目录，不需要提交到 GitHub。删掉它们之后，重新运行 `.\start.bat` 会自动恢复依赖并启动项目；如果只想验证依赖安装，可以运行：
+
+```powershell
+.\start.bat --install-only
+```
+
 ## 手动运行
 
 下面是手动启动方式，适合需要分别调试前端或后端时使用。

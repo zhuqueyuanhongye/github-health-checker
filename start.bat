@@ -4,6 +4,9 @@ setlocal
 set "ROOT=%~dp0"
 set "BACKEND_DIR=%ROOT%backend"
 set "FRONTEND_DIR=%ROOT%frontend"
+set "INSTALL_ONLY=0"
+
+if /I "%~1"=="--install-only" set "INSTALL_ONLY=1"
 
 pushd "%ROOT%"
 
@@ -62,7 +65,11 @@ if not exist "%BACKEND_DIR%\.env" (
 if not exist "%FRONTEND_DIR%\node_modules" (
   echo [4/5] Installing frontend dependencies...
   pushd "%FRONTEND_DIR%"
-  call npm.cmd install
+  if exist "package-lock.json" (
+    call npm.cmd ci
+  ) else (
+    call npm.cmd install
+  )
   if errorlevel 1 (
     popd
     echo [ERROR] Failed to install frontend dependencies.
@@ -72,6 +79,14 @@ if not exist "%FRONTEND_DIR%\node_modules" (
   popd
 ) else (
   echo [4/5] Frontend dependencies already exist.
+)
+
+if "%INSTALL_ONLY%"=="1" (
+  echo.
+  echo Dependencies are installed. Skipping service startup because --install-only was used.
+  popd
+  endlocal
+  exit /b 0
 )
 
 echo [5/5] Starting backend and frontend...
